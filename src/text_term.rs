@@ -1,19 +1,22 @@
 use std::io::{Error, Write, stdin, stdout};
-use termion::cursor::DetectCursorPos;
+use termion::cursor::{Goto, DetectCursorPos};
 use termion::event::Key;
 use termion::input::TermRead;
 use termion::raw::IntoRawMode;
 use termion::terminal_size;
 
+#[derive(Debug)]
 pub struct TextTerm {
-    pub offs_x: u32,
-    pub offs_y: u32,
-    pub view_x: u32,
-    pub view_y: u32,
-    pub cur_x: u32,
-    pub cur_y: u32,
-    pub view_cur_x: u32,
-    pub view_cur_y: u32,
+    pub size_x: u16,
+    pub size_y: u16,
+    pub offs_x: u16,
+    pub offs_y: u16,
+    pub view_size_x: u16,
+    pub view_size_y: u16,
+    pub cur_x: u16,
+    pub cur_y: u16,
+    pub view_cur_x: u16,
+    pub view_cur_y: u16,
 }
 
 #[derive(PartialEq)]
@@ -40,13 +43,24 @@ pub struct KeyInfo {
 }
 
 impl TextTerm {
-    pub fn get_size(&self) -> (u16, u16) {
-        return terminal_size().unwrap();
+    pub fn get_size(&mut self) -> (u16, u16) {
+        let (x, y) = terminal_size().unwrap();
+        self.size_x = x;
+        self.size_y = y;
+        (x, y)
     }
 
-    pub fn get_abs_cur_pos(&self) -> (u16, u16) {
+    pub fn get_abs_cur_pos(&mut self) -> (u16, u16) {
         let mut stdout = stdout().into_raw_mode().unwrap();
-        return stdout.cursor_pos().unwrap();
+        let (x, y) = stdout.cursor_pos().unwrap();
+        self.cur_x = x;
+        self.cur_y = y;
+        (x, y)
+    }
+
+    pub fn set_abs_cur_pos(&mut self, x:u16, y:u16) -> (u16, u16) {
+        Goto(x, y);
+        return self.get_abs_cur_pos();
     }
 
     pub fn get_key(&self) -> Result<KeyInfo, Error> {
@@ -146,13 +160,15 @@ impl TextTerm {
 
 pub fn build_text_term() -> TextTerm {
     return TextTerm {
+        size_x: 0,
+        size_y: 0,
         offs_x: 0,
         offs_y: 0,
         cur_x: 0,
         cur_y: 0,
         view_cur_x: 0,
         view_cur_y: 0,
-        view_x: 0,
-        view_y: 0,
+        view_size_x: 0,
+        view_size_y: 0,
     };
 }

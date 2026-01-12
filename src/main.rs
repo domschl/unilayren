@@ -59,8 +59,9 @@ fn print_atom(at: &Atom) {
 }
 
 fn main() {
-    let tt = build_text_term();
-    println!("{:?} {:?}", tt.get_size(), tt.get_abs_cur_pos());
+    let mut tt = build_text_term();
+    println!("{:?} {:?}", tt.get_size(), &tt.get_abs_cur_pos());
+    println!("{tt:?}");
     let mut c: Result<KeyInfo, Error> = tt.get_key();
     println!("First key!");
     let mut exit: bool = false;
