@@ -1,4 +1,5 @@
 use std::{env, fs};
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Direction {
@@ -6,9 +7,10 @@ enum Direction {
     Vertical,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 struct Atom {
     dir: Direction,
+    attribs: Option<HashMap<String, String>>,
     data: Option<String>,
     layout: Option<Vec<Box<Atom>>>,
 }
@@ -17,24 +19,24 @@ fn parse_text(text:&String) -> Atom {
     let lines:Vec<Box<Atom>>  = text
         .split("\n")
         .map(|x|
-            Box::new(Atom {dir:Direction::Horizontal, data:Some(x.to_string()), layout:None}))
+            Box::new(Atom {dir:Direction::Horizontal, attribs: None, data:Some(x.to_string()), layout:None}))
         .collect();    
-    Atom {dir: Direction::Vertical, data: None, layout: Some(lines) }
+    Atom {dir: Direction::Vertical, attribs: None, data: None, layout: Some(lines) }
 }
 
 fn print_atom(at:&Atom) {
-    let atc = at.clone();
     if at.data != None {
-        print!("{}", atc.data.unwrap());
+        print!("{}", at.data.clone().unwrap());
     } else {
-        atc.layout.unwrap().iter().for_each( |ati| {
-            if atc.dir == Direction::Vertical {
-                println!();
-            }
-            print_atom(ati);
-        });
-        
-    }
+        if at.layout != None {
+            at.layout.clone().unwrap().iter().for_each( |ati| {
+                if at.dir == Direction::Vertical {
+                    println!();
+                }
+                print_atom(ati);
+            });
+        }
+    }    
 }
 
 fn main() {
