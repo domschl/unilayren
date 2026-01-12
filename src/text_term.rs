@@ -42,7 +42,7 @@ impl TextTerm {
 
     pub fn get_key(&self) -> Result<KeyInfo, Error> {
         let stdin = stdin();
-        let mut stdout = stdout().into_raw_mode().unwrap();
+        let mut _stdout = stdout().into_raw_mode().unwrap();  // This magically also mods stdin to raw
 
         for c in stdin.keys() {
             match c {
