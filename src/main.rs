@@ -60,7 +60,7 @@ fn print_atom(at: &Atom) {
 
 fn main() {
     let tt = build_text_term();
-
+    println!("{:?} {:?}", tt.get_size(), tt.get_abs_cur_pos());
     let mut c: Result<KeyInfo, Error> = tt.get_key();
     println!("First key!");
     let mut exit: bool = false;
@@ -72,7 +72,7 @@ fn main() {
                     CtrlKey::Unknown => {
                         let not_impl = &key.text;
                         println!("Not implemented: {not_impl}")
-                    },
+                    }
                     CtrlKey::Left => tt.put_text(&String::from("<left>")),
                     CtrlKey::Right => tt.put_text(&String::from("<right>")),
                     CtrlKey::Up => tt.put_text(&String::from("<up>")),

@@ -1,7 +1,9 @@
 use std::io::{Error, Write, stdin, stdout};
+use termion::cursor::DetectCursorPos;
 use termion::event::Key;
 use termion::input::TermRead;
 use termion::raw::IntoRawMode;
+use termion::terminal_size;
 
 pub struct TextTerm {
     pub offs_x: u32,
@@ -10,6 +12,8 @@ pub struct TextTerm {
     pub view_y: u32,
     pub cur_x: u32,
     pub cur_y: u32,
+    pub view_cur_x: u32,
+    pub view_cur_y: u32,
 }
 
 #[derive(PartialEq)]
@@ -36,13 +40,18 @@ pub struct KeyInfo {
 }
 
 impl TextTerm {
-    pub fn get_abs_cur_pos(&self) -> (u32, u32) {
-        (0, 0)
+    pub fn get_size(&self) -> (u16, u16) {
+        return terminal_size().unwrap();
+    }
+
+    pub fn get_abs_cur_pos(&self) -> (u16, u16) {
+        let mut stdout = stdout().into_raw_mode().unwrap();
+        return stdout.cursor_pos().unwrap();
     }
 
     pub fn get_key(&self) -> Result<KeyInfo, Error> {
         let stdin = stdin();
-        let mut _stdout = stdout().into_raw_mode().unwrap();  // This magically also mods stdin to raw
+        let mut _stdout = stdout().into_raw_mode().unwrap(); // This magically also mods stdin to raw
 
         for c in stdin.keys() {
             match c {
@@ -141,6 +150,8 @@ pub fn build_text_term() -> TextTerm {
         offs_y: 0,
         cur_x: 0,
         cur_y: 0,
+        view_cur_x: 0,
+        view_cur_y: 0,
         view_x: 0,
         view_y: 0,
     };
