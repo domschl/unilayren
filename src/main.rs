@@ -25,18 +25,22 @@ fn parse_text(text:&String) -> Atom {
 }
 
 fn print_atom(at:&Atom) {
-    if at.data != None {
-        print!("{}", at.data.clone().unwrap());
-    } else {
-        if at.layout != None {
-            at.layout.clone().unwrap().iter().for_each( |ati| {
-                if at.dir == Direction::Vertical {
-                    println!();
-                }
-                print_atom(ati);
-            });
+    match &(at.data) {
+        Some(text) => print!("{}", text),
+        None => {
+            match &(at.layout) {
+                None => None,
+                Some(layout) => Some({
+                    layout.iter().for_each( |ati| {
+                    if at.dir == Direction::Vertical {
+                        println!();
+                    }
+                    print_atom(ati);
+                    });
+                }),
+            };
         }
-    }    
+    }
 }
 
 fn main() {
